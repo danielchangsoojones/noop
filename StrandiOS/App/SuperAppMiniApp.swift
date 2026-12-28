@@ -3,7 +3,7 @@ import SwiftUI
 
 /// One tile on Daniel's Super App home screen. New mini-apps register here so the launcher
 /// stays a data list rather than a hard-coded set of views.
-struct SuperAppMiniApp: Identifiable, Hashable {
+struct SuperAppMiniApp: Identifiable {
     /// Stable identity used by the launcher to open the matching host. Keep these values
     /// unchanged once shipped so a future deep link or persisted "last opened" key still resolves.
     enum ID: String, CaseIterable, Hashable {
