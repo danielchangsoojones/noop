@@ -8,6 +8,7 @@ struct SuperAppMiniApp: Identifiable {
     /// unchanged once shipped so a future deep link or persisted "last opened" key still resolves.
     enum ID: String, CaseIterable, Hashable {
         case noop
+        case weather
     }
 
     let id: ID
@@ -28,6 +29,12 @@ enum SuperAppCatalog {
             title: "NOOP",
             subtitle: "WHOOP Strap & Recovery",
             systemImage: "heart.circle"
+        ),
+        SuperAppMiniApp(
+            id: .weather,
+            title: "Weather",
+            subtitle: "Mexico City",
+            systemImage: "cloud.sun.fill"
         )
     ]
 
