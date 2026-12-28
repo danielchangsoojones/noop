@@ -12,6 +12,10 @@ struct SuperAppRootView: View {
         Group {
             if SuperAppLaunch.bypassLauncher {
                 noopMiniApp
+            } else if session.openMiniAppID == .weather {
+                WeatherMiniAppView {
+                    session.returnToLauncher()
+                }
             } else if let openID = session.openMiniAppID {
                 miniAppHost(openID)
             } else {
@@ -36,6 +40,10 @@ struct SuperAppRootView: View {
             switch id {
             case .noop:
                 noopMiniApp
+            case .weather:
+                WeatherMiniAppView {
+                    session.returnToLauncher()
+                }
             }
         }
         .background(StrandPalette.surfaceBase.ignoresSafeArea())

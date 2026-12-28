@@ -26,6 +26,7 @@ struct SuperAppHomeView: View {
                         .buttonStyle(StrandPressableButtonStyle())
                         .accessibilityLabel(Text(app.title))
                         .accessibilityHint(Text(app.subtitle))
+                        .accessibilityIdentifier(app.id == .weather ? "weather-tile" : "mini-app-\(app.id.rawValue)")
                     }
                 }
             }
@@ -69,7 +70,11 @@ private struct SuperAppMiniAppCard: View {
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .frame(maxWidth: .infinity, minHeight: NoopMetrics.keyMetricTileHeight, alignment: .topLeading)
+            .frame(
+                maxWidth: .infinity,
+                minHeight: app.id == .weather ? 168 : NoopMetrics.keyMetricTileHeight,
+                alignment: .topLeading
+            )
         }
     }
 
@@ -77,6 +82,8 @@ private struct SuperAppMiniAppCard: View {
     private var icon: some View {
         if app.id == .noop {
             BrandMark(size: 44)
+        } else if app.id == .weather {
+            WeatherTilePreview()
         } else {
             Image(systemName: app.systemImage)
                 .font(StrandFont.title2)
