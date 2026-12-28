@@ -239,8 +239,10 @@ targets:
     info:
       path: StrandiOS/Resources/Info.plist
       properties:
-        CFBundleName: NOOP
-        CFBundleDisplayName: NOOP
+        # Home Screen / Settings name for the outer iOS app. NOOP remains a mini-app inside this
+        # shell, so the product file stays NOOP.app (PRODUCT_NAME below) and bundle ids are unchanged.
+        CFBundleName: "Daniel's Super App"
+        CFBundleDisplayName: "Daniel's Super App"
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         # Surfaces APP_GROUP_ID to runtime (WidgetSnapshot.suiteName) so the App Group id isn't

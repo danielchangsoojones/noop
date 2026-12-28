@@ -6,12 +6,13 @@ import UserNotifications
 /// iOS entry point. Unlike the macOS app (which adds a `MenuBarExtra` scene), iOS uses a single
 /// `WindowGroup`; the glanceable menu-bar role is filled by the Home/Lock-Screen widget instead.
 ///
-/// The iOS shell is `RootTabView` (a `TabView`), NOT the macOS `ContentView`. `ContentView` embeds
+/// The iOS shell is Daniel's Super App: a launcher home screen whose first mini-app hosts
+/// `RootTabView` (a `TabView`), NOT the macOS `ContentView`. `ContentView` embeds
 /// `RootView()` — the `NavigationSplitView` sidebar shell — and `RootView.swift` is excluded from the
 /// iOS target in `project.yml` (the sidebar has no iPhone analogue), so `ContentView` cannot compile
 /// on iOS. The first-run onboarding/pairing wizard, the Terms acknowledgment gate, and the post-update
 /// "What's New" sheet that `ContentView` layers on are reproduced here as `iOSRootView`, wrapped around
-/// `RootTabView` so the iOS app keeps the same gating without depending on the macOS-only shell.
+/// `RootTabView` so the NOOP mini-app keeps the same gating without depending on the macOS-only shell.
 @main
 struct StrandiOSApp: App {
     /// UIKit bridge for Home Screen quick actions. SwiftUI keeps ownership of the scene and window.
@@ -24,6 +25,8 @@ struct StrandiOSApp: App {
     /// Shared cross-screen navigation hook (e.g. Live → Devices). The iOS shell (`RootTabView`)
     /// observes it and presents the Devices manager.
     @StateObject private var router: NavRouter
+    /// Super App launcher session: nil shows the home grid; `.noop` hosts the existing NOOP shell.
+    @StateObject private var superApp = SuperAppSession()
     /// NOOP's live heart rate banner. Built in `init` and fed from there (`LiveActivityController.follow`), not from
     /// a view: a process iOS starts in the background need not build one.
     @State private var liveActivity: LiveActivityController
@@ -218,7 +221,8 @@ struct StrandiOSApp: App {
 
     var body: some Scene {
         WindowGroup {
-            iOSRootView()
+            SuperAppRootView()
+                .environmentObject(superApp)
                 .environmentObject(model)
                 .environmentObject(model.ble)   // #334: Today pull-to-sync reads BLEManager (no HR churn)
                 .environmentObject(model.live)
@@ -320,6 +324,7 @@ struct StrandiOSApp: App {
                 // importer; macOS never registers the scheme so this stays iOS-only.
                 .onOpenURL { url in
                     if url.host == "import-health" {
+                        superApp.open(.noop)
                         model.handleHealthImportURL(url)
                     }
                 }
@@ -444,14 +449,15 @@ struct StrandiOSApp: App {
     }
 }
 
-/// iOS root — the `RootTabView` shell with the first-run onboarding/pairing wizard overlaid until
+/// NOOP mini-app root — the `RootTabView` shell with the first-run onboarding/pairing wizard overlaid until
 /// complete, the Terms acknowledgment gate over everything until the current version is accepted, and
 /// a "What's New" changelog sheet shown automatically after an update.
 ///
 /// This mirrors the macOS `ContentView` (same `@AppStorage` keys, same gate ordering) but swaps the
 /// excluded `RootView()` sidebar for `RootTabView()`. The shared `OnboardingWizard`, `TermsGateView`,
 /// `WhatsNewView`, `AppChangelog`, and `Terms` symbols all compile into the iOS target unchanged.
-private struct iOSRootView: View {
+/// Hosted by `SuperAppRootView` when the NOOP tile is open.
+struct iOSRootView: View {
     @AppStorage("noop.onboarded") private var onboarded = false
     @AppStorage("noop.lastSeenChangelogVersion") private var lastSeenChangelog = ""
     @AppStorage("noop.acceptedTermsVersion") private var acceptedTerms = ""
